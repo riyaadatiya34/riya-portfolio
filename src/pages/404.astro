@@ -1,0 +1,165 @@
+---
+/**
+ * 404 — served by static hosts for unknown URLs. Always noindex.
+ * The site masthead uses in-page anchors (#projects …), so this page has its own
+ * minimal header and links back to the home page's sections instead.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Monogram from '@/components/Monogram.astro';
+import Button from '@/components/Button.astro';
+import Footer from '@/components/Footer.astro';
+import Pattern from '@/components/Pattern.astro';
+import { site } from '@/config/site';
+
+const sections = [
+  { href: '/#projects', label: 'Projects', index: '01' },
+  { href: '/#skills', label: 'Skills', index: '02' },
+  { href: '/#education', label: 'Education', index: '03' },
+  { href: '/#certifications', label: 'Certifications', index: '04' },
+  { href: '/#contact', label: 'Contact', index: '05' },
+];
+---
+
+<BaseLayout title="Page not found" noindex>
+  <header slot="header" class="nf-header">
+    <div class="container">
+      <a class="nf-brand" href="/">
+        <Monogram />
+        <span class="nf-brand__name">{site.name}</span>
+        <span class="visually-hidden">— home</span>
+      </a>
+    </div>
+  </header>
+
+  <section class="nf" aria-labelledby="nf-title">
+    <Pattern variant="grid" fade class="nf__pattern" />
+    <div class="container nf__inner">
+      <p class="mono-label kicker">Error 404</p>
+      <h1 id="nf-title" class="nf__title">
+        Page not found
+      </h1>
+      <p class="lede nf__lede">
+        The page you’re looking for doesn’t exist, or its address may have changed.
+      </p>
+      <div class="nf__actions">
+        <Button href="/" arrow>
+          Back to the portfolio
+        </Button>
+      </div>
+
+      <nav class="nf__nav" aria-labelledby="nf-nav-title">
+        <h2 id="nf-nav-title" class="mono-label nf__nav-title">
+          Or go straight to
+        </h2>
+        <ul class="nf__list" role="list">
+          {sections.map((s) => (
+            <li>
+              <a class="nf__link" href={s.href}>
+                <span class="nf__index" aria-hidden="true">
+                  {s.index}
+                </span>
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .nf-header {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .nf-header .container {
+    display: flex;
+    align-items: center;
+    min-height: var(--masthead-h);
+  }
+
+  .nf-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--tap-target);
+    color: var(--color-heading);
+    text-decoration: none;
+  }
+
+  .nf-brand__name {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+  }
+
+  .nf {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3.5rem, 2rem + 6vw, 7rem);
+  }
+
+  .nf :global(.nf__pattern) {
+    opacity: 0.35;
+  }
+
+  .nf__inner {
+    position: relative;
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+
+  .nf__title {
+    font-size: var(--step-5);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-tight);
+  }
+
+  .nf__lede {
+    color: var(--color-text);
+  }
+
+  .nf__nav {
+    display: grid;
+    gap: var(--space-s);
+    width: 100%;
+    margin-block-start: var(--space-l);
+    padding-block-start: var(--space-m);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .nf__nav-title {
+    font-size: var(--step--2);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-muted);
+  }
+
+  .nf__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nf__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    min-height: var(--tap-target);
+    padding-block: 0.7rem;
+    font-weight: var(--weight-medium);
+  }
+
+  .nf__index {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--coffee);
+  }
+</style>

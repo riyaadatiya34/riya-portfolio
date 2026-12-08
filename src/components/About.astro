@@ -1,0 +1,138 @@
+---
+/**
+ * About / profile (M4).
+ *
+ * Written in Riya's own voice (first person), using the approved wording and
+ * ONLY confirmed facts pulled from the content collections. A further personal
+ * statement is shown only once `site.profile.statement` is provided by Riya;
+ * none is written on her behalf.
+ */
+import { getEntry } from 'astro:content';
+import SectionHeader from './SectionHeader.astro';
+import Panel from './Panel.astro';
+import { site } from '@/config/site';
+import { getSortedCollection } from '@/lib/content';
+
+const degree = await getEntry('education', 'btech');
+if (!degree) throw new Error('About: education entry "btech" is missing.');
+const d = degree.data;
+
+const skills = await getSortedCollection('skills');
+const items = (id: string) => skills.find((s) => s.id === id)?.data.items.map((i) => i.name) ?? [];
+const list = (xs: string[]) =>
+  xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+
+const languages = list(items('languages'));
+const frameworks = list(items('frameworks'));
+const libraries = list(items('libraries'));
+
+const facts = [
+  { label: 'Programme', value: `${d.qualification}, ${d.field}` },
+  { label: 'Institution', value: `${d.institution}, ${d.location}` },
+  { label: 'Period', value: d.period },
+  { label: 'CGPA', value: d.result.replace(/^CGPA\s*/i, '') },
+  { label: 'Seeking', value: 'Internships and opportunities in AI and software development' },
+];
+---
+
+<section id="about" class="section about" aria-labelledby="about-title">
+  <div class="container">
+    <SectionHeader id="about-title" eyebrow="Profile" title="About" layout="split" />
+
+    <div class="grid-12 about__body">
+      <div class="about__text stack">
+        {site.profile.statement && (
+          <p class="lede" data-sand="text">
+            {site.profile.statement}
+          </p>
+        )}
+        <p class="lede" data-sand="text">
+          I'm an Artificial Intelligence student and aspiring software developer, currently pursuing
+          a {d.qualification} in {d.field} at {d.institution}, {d.location}.
+        </p>
+        <p data-sand="text">
+          My technical toolkit includes {languages}, the {frameworks} framework, and libraries such
+          as {libraries}. I'm currently looking for internship opportunities and opportunities to
+          contribute to projects in AI and software development.
+        </p>
+      </div>
+
+      <Panel
+        as="aside"
+        class="about__facts"
+        label="At a glance"
+        aria-label="Profile at a glance"
+        data-sand="card"
+      >
+        <dl class="facts">
+          {facts.map((f) => (
+            <div class="facts__row">
+              <dt class="mono-label">{f.label}</dt>
+              <dd class:list={{ tabular: f.label === 'CGPA' || f.label === 'Period' }}>
+                {f.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .about__body {
+    row-gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .about__text .lede {
+    color: var(--color-heading);
+  }
+
+  .facts {
+    display: grid;
+  }
+
+  .facts__row {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-xs);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .facts__row:first-child {
+    padding-block-start: 0;
+  }
+
+  .facts__row:last-child {
+    padding-block-end: 0;
+    border-bottom: 0;
+  }
+
+  .facts__row dd {
+    color: var(--color-text);
+  }
+
+  @media (min-width: 48rem) {
+    .about__text {
+      grid-column: 1 / 8;
+    }
+    .about :global(.about__facts) {
+      grid-column: 8 / -1;
+    }
+  }
+
+  /* Align the body with the split header's title column. */
+  @media (min-width: 64rem) {
+    .about__text {
+      grid-column: 4 / 9;
+    }
+    .about :global(.about__facts) {
+      grid-column: 9 / -1;
+    }
+  }
+</style>

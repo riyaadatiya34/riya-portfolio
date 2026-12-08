@@ -1,0 +1,135 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'secondary' | 'text';
+
+type Props = { variant?: Variant; arrow?: boolean; class?: string } & (
+  | ({ href: string } & Omit<HTMLAttributes<'a'>, 'href'>)
+  | ({ href?: undefined } & HTMLAttributes<'button'>)
+);
+
+const { variant = 'primary', arrow = false, class: className, href, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, className];
+---
+
+{href ? (
+  <a href={href} class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
+    <slot />
+    {arrow && (
+      <span class="btn__arrow" aria-hidden="true">
+        →
+      </span>
+    )}
+  </a>
+) : (
+  <button
+    class:list={classes}
+    type={(rest as HTMLAttributes<'button'>).type ?? 'button'}
+    {...(rest as HTMLAttributes<'button'>)}
+  >
+    <slot />
+    {arrow && (
+      <span class="btn__arrow" aria-hidden="true">
+        →
+      </span>
+    )}
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: var(--tap-target);
+    padding: 0.65rem 1.35rem;
+    border: 1px solid var(--espresso);
+    border-radius: var(--radius-s);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .btn:hover {
+    transform: translateY(var(--lift));
+  }
+
+  .btn__arrow {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .btn:hover .btn__arrow {
+    transform: translateX(3px);
+  }
+
+  /* Primary: espresso fill, beige text (9.82:1). */
+  .btn--primary {
+    background: var(--espresso);
+    color: var(--color-on-accent);
+  }
+  .btn--primary:hover {
+    background: var(--espresso-deep);
+    border-color: var(--espresso-deep);
+    color: var(--color-on-accent);
+  }
+
+  /* Secondary: outlined; fills on hover. */
+  .btn--secondary {
+    background: transparent;
+    color: var(--espresso);
+  }
+  .btn--secondary:hover {
+    background: var(--espresso);
+    color: var(--color-on-accent);
+  }
+
+  .btn--text {
+    padding-inline: 0.25rem;
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .btn--text:hover {
+    color: var(--color-link-hover);
+    text-decoration-thickness: 2px;
+    transform: none;
+  }
+
+  /* Inverse bands: swap to light buttons. */
+  :global(.section--inverse) .btn--primary {
+    background: var(--beige);
+    border-color: var(--beige);
+    color: var(--espresso);
+  }
+  :global(.section--inverse) .btn--primary:hover {
+    background: var(--sand);
+    border-color: var(--sand);
+  }
+  :global(.section--inverse) .btn--secondary {
+    border-color: var(--beige);
+    color: var(--beige);
+  }
+  :global(.section--inverse) .btn--secondary:hover {
+    background: var(--beige);
+    color: var(--espresso);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+  }
+</style>

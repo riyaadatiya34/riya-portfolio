@@ -1,0 +1,105 @@
+---
+/**
+ * Abstract technical background patterns. Decorative only (aria-hidden).
+ * Place inside a positioned parent; the SVG fills it. Keep behind non-text areas
+ * or at low strength — never reduce text contrast.
+ */
+interface Props {
+  variant?: 'dots' | 'grid' | 'circuit';
+  /** Fade towards the edges with a radial mask. */
+  fade?: boolean;
+  class?: string;
+}
+const { variant = 'dots', fade = false, class: className } = Astro.props;
+const uid = `pat-${Math.random().toString(36).slice(2, 9)}`;
+
+// Circuit traces: orthogonal runs with 45° bends, ending in hollow nodes.
+const traces = [
+  'M0 40H120L140 60H220',
+  'M0 100H60L80 120H180L200 100H300',
+  'M400 30H320L300 50H260',
+  'M400 160H340L320 140H240L220 160H150',
+  'M60 240V200L80 180H130',
+  'M260 240V210L280 190H360',
+  'M400 90H360',
+];
+const nodes: Array<[number, number]> = [
+  [220, 60],
+  [300, 100],
+  [260, 50],
+  [150, 160],
+  [130, 180],
+  [360, 190],
+  [360, 90],
+];
+const vias: Array<[number, number]> = [
+  [140, 60],
+  [80, 120],
+  [320, 140],
+  [280, 190],
+];
+---
+
+<svg
+  class:list={['pattern', `pattern--${variant}`, { 'pattern--fade': fade }, className]}
+  aria-hidden="true"
+  focusable="false"
+  {...(variant === 'circuit'
+    ? { viewBox: '0 0 400 240', preserveAspectRatio: 'xMidYMid slice' }
+    : { width: '100%', height: '100%' })}
+>
+  {variant === 'dots' && (
+    <>
+      <defs>
+        <pattern id={uid} width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="currentColor" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${uid})`} />
+    </>
+  )}
+  {variant === 'grid' && (
+    <>
+      <defs>
+        <pattern id={uid} width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0H0V32" fill="none" stroke="currentColor" stroke-width="0.75" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${uid})`} />
+    </>
+  )}
+  {variant === 'circuit' && (
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+      {traces.map((d) => (
+        <path d={d} />
+      ))}
+      {nodes.map(([x, y]) => (
+        <circle cx={x} cy={y} r="3.5" class="pattern__node" />
+      ))}
+      {vias.map(([x, y]) => (
+        <rect x={x - 1.5} y={y - 1.5} width="3" height="3" fill="currentColor" stroke="none" />
+      ))}
+    </g>
+  )}
+</svg>
+
+<style>
+  .pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--color-decor);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .pattern--grid {
+    opacity: 0.35;
+  }
+  .pattern :global(.pattern__node) {
+    fill: var(--pattern-bg, var(--color-bg));
+  }
+  .pattern--fade {
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  }
+</style>

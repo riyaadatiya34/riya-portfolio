@@ -1,0 +1,139 @@
+---
+/**
+ * Skills (M5): the technical toolkit, grouped by category, exactly as listed
+ * in src/content/skills.json. No proficiency levels are shown or implied.
+ *
+ * Optional `refs` link a skill to the project(s) that use it. They render only
+ * for PUBLISHED projects, so a reference to a draft can never leak it.
+ */
+import SectionHeader from './SectionHeader.astro';
+import Tag from './Tag.astro';
+import { getPublishedProjects, getSortedCollection } from '@/lib/content';
+
+const groups = await getSortedCollection('skills');
+const published = new Map((await getPublishedProjects()).map((p) => [p.id, p.data.title]));
+---
+
+<section id="skills" class="section skills" aria-labelledby="skills-title">
+  <div class="container">
+    <SectionHeader id="skills-title" eyebrow="02 — Technical toolkit" title="Skills" layout="split">
+      <p>The languages, frameworks, libraries, databases and tools I work with.</p>
+    </SectionHeader>
+
+    <div class="grid-12">
+      <ul class="skills__groups" role="list">
+        {groups.map((group, i) => (
+          <li class="skills__group" data-sand="row">
+            <span class="skills__index" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="skills__label" id={`skills-${group.id}`}>
+              {group.data.label}
+            </h3>
+            <ul class="skills__items" role="list" aria-labelledby={`skills-${group.id}`}>
+              {group.data.items.map((item) => {
+                const usedIn = item.refs
+                  .map((r) => ({ id: r.id, title: published.get(r.id) }))
+                  .filter((r): r is { id: string; title: string } => Boolean(r.title));
+                return (
+                  <li class="skills__item">
+                    <Tag>{item.name}</Tag>
+                    {usedIn.length > 0 && (
+                      <span class="skills__refs">
+                        <span class="visually-hidden">used in </span>
+                        {usedIn.map((r) => (
+                          <a href={`#project-${r.id}`}>{r.title}</a>
+                        ))}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .skills__groups {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .skills__group {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: var(--space-xs) var(--space-s);
+    max-width: none;
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .skills__index {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    line-height: 2.1;
+    color: var(--coffee);
+  }
+
+  .skills__label {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    line-height: 2.1;
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+
+  .skills__items {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .skills__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .skills__refs {
+    display: inline-flex;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  /* Index row: number · category · items on one line. */
+  @media (min-width: 48rem) {
+    .skills__group {
+      grid-template-columns: 2.5rem 11rem 1fr;
+      align-items: start;
+    }
+    .skills__items {
+      grid-column: 3;
+    }
+  }
+
+  /* Align with the split header's title column. */
+  @media (min-width: 64rem) {
+    .skills__groups {
+      grid-column: 4 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,83 @@
+/* =============================================================================
+   "Formed by the wind" — element states for the scroll-triggered sand effect.
+   Driven by src/scripts/sand.ts; elements opt in with data-sand="<variant>".
+
+   Safety model
+   - Nothing is hidden unless <html> has the `sand` class. That class is added by
+     the inline head script ONLY when JS runs, IntersectionObserver exists and
+     the visitor has no reduced-motion preference — and it is removed again
+     after a timeout if the animation module never starts.
+   - Hiding uses only opacity / filter / transform / mask: no layout change, and
+     the text stays in the DOM and in the accessibility tree throughout.
+   - States: (none) pending → "forming" (transitions run) → "settled" (all
+     effect styles removed, element is exactly as designed).
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.sand [data-sand]:not([data-sand-state='settled']) {
+    /* Keep in sync with PENDING_SHIFT in src/scripts/sand.ts. */
+    --sand-shift: -12px;
+    /* Directional reveal: an opaque band sweeps in with the wind (left → right). */
+    -webkit-mask-image: linear-gradient(100deg, #000 0 40%, transparent 60% 100%);
+    mask-image: linear-gradient(100deg, #000 0 40%, transparent 60% 100%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    transition:
+      opacity 900ms var(--ease-out) var(--sand-delay, 0ms),
+      filter 1100ms var(--ease-out) var(--sand-delay, 0ms),
+      transform 1200ms var(--ease-out) var(--sand-delay, 0ms),
+      -webkit-mask-position 1300ms var(--ease-in-out) var(--sand-delay, 0ms),
+      mask-position 1300ms var(--ease-in-out) var(--sand-delay, 0ms);
+  }
+
+  /* Pending: dispersed — transparent, diffused, slightly upwind. */
+  html.sand [data-sand]:not([data-sand-state]) {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(var(--sand-shift), 0, 0);
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+
+  /* Forming: transitions carry the element to its designed state. */
+  html.sand [data-sand][data-sand-state='forming'] {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+
+  /* Fast scrolling / keyboard focus: form quickly, no particles. */
+  html.sand [data-sand][data-sand-quick] {
+    transition-duration: 300ms;
+    transition-delay: 0ms;
+  }
+}
+
+/* Shared particle layer (created by the script). Never intercepts input. */
+.sand-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* below the sticky masthead (50) and skip link (100) */
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media print {
+  html.sand [data-sand] {
+    /* No fade-in on paper: unformed content must print fully visible immediately. */
+    transition: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  .sand-layer {
+    display: none;
+  }
+}

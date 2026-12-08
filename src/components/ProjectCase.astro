@@ -1,0 +1,279 @@
+---
+/**
+ * Engineering case-study card for one project.
+ *
+ * Honesty rules enforced here (content model: src/content.config.ts):
+ *  - `implemented` is the ONLY place built functionality appears. Empty → an
+ *    explicit "Details to be confirmed." note, never filler.
+ *  - `proposed` renders in a separate figure labelled "Proposed architecture"
+ *    with a dashed outline and a "not verified as implemented" note.
+ *  - Links render only when a real URL exists in the content file.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import Panel from './Panel.astro';
+import Tag from './Tag.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { title, summary, status, stack, implemented, proposed, links } = project.data;
+const { Content } = await render(project);
+
+const STATUS_TEXT = {
+  unconfirmed: 'Status to be confirmed',
+  planned: 'Planned',
+  'in-progress': 'In progress',
+  complete: 'Complete',
+} as const;
+
+const number = String(index).padStart(2, '0');
+const headingId = `project-${project.id}`;
+const archId = `${headingId}-arch`;
+const hasLinks = Boolean(links.repo || links.demo);
+---
+
+<Panel as="article" class="case" label={`Case study · ${number}`} aria-labelledby={headingId}>
+  <div class="case__grid">
+    <div class="case__main">
+      <header class="case__header">
+        <h3 id={headingId} class="case__title">
+          {title}
+        </h3>
+        <Tag variant="status">{STATUS_TEXT[status]}</Tag>
+      </header>
+
+      <p class="lede case__summary">{summary}</p>
+
+      <div class="case__body">
+        <Content />
+      </div>
+
+      <dl class="case__meta">
+        <div class="case__row">
+          <dt class="mono-label">Implemented</dt>
+          <dd>
+            {implemented.length > 0 ? (
+              <ul class="case__list" role="list">
+                {implemented.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              <span class="muted">Details to be confirmed.</span>
+            )}
+          </dd>
+        </div>
+
+        {stack.length > 0 && (
+          <div class="case__row">
+            <dt class="mono-label">Technologies (as documented)</dt>
+            <dd>
+              <ul class="case__tags" role="list">
+                {stack.map((tech) => (
+                  <Tag as="li" variant="outline">
+                    {tech}
+                  </Tag>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+
+        {hasLinks && (
+          <div class="case__row">
+            <dt class="mono-label">Links</dt>
+            <dd class="case__links">
+              {links.repo && (
+                <a href={links.repo} rel="noopener">
+                  Source code<span class="visually-hidden"> for {title}</span>
+                </a>
+              )}
+              {links.demo && (
+                <a href={links.demo} rel="noopener">
+                  Live demo<span class="visually-hidden"> of {title}</span>
+                </a>
+              )}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+
+    {proposed.length > 0 && (
+      <figure class="arch" aria-labelledby={archId} data-sand="diagram">
+        <figcaption id={archId} class="arch__caption">
+          <span class="mono-label">Proposed architecture</span>
+          <span class="arch__note">Planned design — not verified as implemented.</span>
+        </figcaption>
+        <ol class="arch__layers" role="list">
+          {proposed.map((layer) => (
+            <li class="arch__layer">
+              <span class="mono-label arch__area">{layer.area}</span>
+              <p class="arch__detail">{layer.detail}</p>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    )}
+  </div>
+</Panel>
+
+<style>
+  .case__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 64rem) {
+    .case__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+    }
+  }
+
+  /* ---- Main column -------------------------------------------------- */
+  .case__main {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+
+  .case__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+  }
+
+  .case__title {
+    font-size: var(--step-3);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-tight);
+  }
+
+  .case__summary {
+    color: var(--color-text);
+  }
+
+  .case__body :global(p) {
+    color: var(--color-text-muted);
+  }
+
+  .case__meta {
+    display: grid;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .case__row {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @container case (min-width: 36rem) {
+    .case__row {
+      grid-template-columns: 11rem 1fr;
+      align-items: baseline;
+      gap: var(--space-m);
+    }
+  }
+
+  .case__main {
+    container: case / inline-size;
+  }
+
+  .case__list {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-inline-start: 1.1em;
+  }
+
+  .case__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .case__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+  }
+
+  /* ---- Proposed architecture --------------------------------------- */
+  .arch {
+    padding: clamp(1rem, 0.75rem + 1vw, 1.5rem);
+    border: 1px dashed var(--color-line-strong);
+    border-radius: var(--radius-m);
+    background: var(--beige);
+  }
+
+  .arch__caption {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-block-end: var(--space-m);
+  }
+
+  .arch__note {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  /* Layers stacked on a rail, each with a node — reads as a system diagram. */
+  .arch__layers {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0 0 0 1.5rem;
+    list-style: none;
+  }
+
+  .arch__layers::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    left: 0.3rem;
+    border-left: 1px dashed var(--color-decor);
+  }
+
+  .arch__layer {
+    position: relative;
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-s);
+    background: var(--bone);
+  }
+
+  .arch__layer::before {
+    content: '';
+    position: absolute;
+    top: 1.05rem;
+    left: calc(-1.5rem + 0.3rem - 4px);
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--coffee);
+    background: var(--beige);
+  }
+
+  .arch__area {
+    color: var(--coffee);
+  }
+
+  .arch__detail {
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+</style>

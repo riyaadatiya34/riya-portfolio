@@ -1,0 +1,24 @@
+[
+  {
+    "id": "oci-ai-foundations",
+    "order": 1,
+    "title": "OCI AI Foundations Associate",
+    "issuer": "Oracle"
+  },
+  { "id": "iitb-ai", "order": 2, "title": "Artificial Intelligence", "issuer": "IIT Bombay" },
+  { "id": "iitb-cloud", "order": 3, "title": "Cloud Computing", "issuer": "IIT Bombay" },
+  {
+    "id": "jpmc-swe-sim",
+    "order": 4,
+    "title": "Software Engineering Job Simulation",
+    "issuer": "JPMorgan Chase & Co.",
+    "platform": "Forage"
+  },
+  {
+    "id": "udemy-cv-bootcamp",
+    "order": 5,
+    "title": "Computer Vision Bootcamp with PyTorch and TensorFlow",
+    "issuer": "Udemy"
+  },
+  { "id": "iitm-iot", "order": 6, "title": "Internet of Things", "issuer": "IIT Madras" }
+]

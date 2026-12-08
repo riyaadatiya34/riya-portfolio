@@ -1,0 +1,409 @@
+---
+/**
+ * Contact (M6): direct channels + Formspree contact form.
+ *
+ * - Direct channels always render: the approved email (mailto + JS-only copy
+ *   button), LinkedIn / GitHub only when genuine https URLs are configured, and
+ *   the approved availability line. No phone number.
+ * - The form renders ONLY when a valid Formspree endpoint resolves (see
+ *   src/lib/contact.ts). Without JS it is a plain HTML POST to Formspree; with
+ *   JS, src/scripts/contact.ts validates and submits it in the background.
+ */
+import SectionHeader from './SectionHeader.astro';
+import Panel from './Panel.astro';
+import Button from './Button.astro';
+import { site } from '@/config/site';
+import { isHttpsUrl, resolveFormEndpoint } from '@/lib/contact';
+
+const endpoint = resolveFormEndpoint();
+const { email } = site.contact;
+
+const displayUrl = (href: string) => {
+  const u = new URL(href);
+  return `${u.host.replace(/^www\./, '')}${u.pathname.replace(/\/$/, '')}`;
+};
+const socials = [
+  { label: 'LinkedIn', href: site.social.linkedin },
+  { label: 'GitHub', href: site.social.github },
+].flatMap((s) => (isHttpsUrl(s.href) ? [{ label: s.label, href: s.href }] : []));
+
+/** Fixed subject for every submission, so messages are easy to find and filter. */
+const SUBJECT = 'New message from your portfolio contact form';
+---
+
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div class="container">
+    <SectionHeader id="contact-title" eyebrow="05 — Get in touch" title="Contact" layout="split">
+      <p>
+        {endpoint
+          ? 'Send me a message using the form, or reach me directly by email.'
+          : 'You can reach me directly by email.'}
+      </p>
+    </SectionHeader>
+
+    <div class:list={['grid-12', 'contact__body', { 'contact__body--with-form': endpoint }]}>
+      <div class="contact__channels" data-sand="row">
+        <dl class="channels">
+          <div class="channels__row">
+            <dt class="mono-label">Email</dt>
+            <dd class="channels__email">
+              <a class="channels__address" href={`mailto:${email}`}>
+                {email}
+              </a>
+              <span class="channels__copy">
+                <Button variant="text" class="channels__copy-btn" data-copy-email={email} hidden>
+                  Copy email<span class="visually-hidden"> address</span>
+                </Button>
+                <span class="channels__copy-status" role="status" data-copy-status></span>
+              </span>
+            </dd>
+          </div>
+          {socials.map((s) => (
+            <div class="channels__row">
+              <dt class="mono-label">{s.label}</dt>
+              <dd>
+                <a href={s.href} rel="me noopener">
+                  {displayUrl(s.href)}
+                </a>
+              </dd>
+            </div>
+          ))}
+          <div class="channels__row">
+            <dt class="mono-label">Availability</dt>
+            <dd class="channels__availability">
+              <span class="channels__dot" aria-hidden="true"></span>
+              <span>Open to internships and opportunities in AI and software development</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      {endpoint && (
+        <Panel class="contact__panel" label="Message form" data-sand="card">
+          <form
+            class="contact-form"
+            action={endpoint}
+            method="POST"
+            accept-charset="UTF-8"
+            aria-labelledby="contact-form-title"
+            data-contact-form
+          >
+            <h3 id="contact-form-title" class="contact-form__title">
+              Send a message
+            </h3>
+            <p class="contact-form__note muted">All fields are required.</p>
+
+            <div class="field">
+              <label class="field__label" for="cf-name">
+                Name
+              </label>
+              <input
+                class="field__input"
+                id="cf-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                maxlength="100"
+              />
+              <p class="field__error" id="cf-name-error" data-error-for="name" hidden></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="cf-email">
+                Email
+              </label>
+              <input
+                class="field__input"
+                id="cf-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                spellcheck="false"
+                required
+                maxlength="254"
+              />
+              <p class="field__error" id="cf-email-error" data-error-for="email" hidden></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="cf-message">
+                Message
+              </label>
+              <textarea
+                class="field__input field__input--area"
+                id="cf-message"
+                name="message"
+                rows="6"
+                required
+                maxlength="5000"
+              ></textarea>
+              <p class="field__error" id="cf-message-error" data-error-for="message" hidden></p>
+            </div>
+
+            <input type="hidden" name="subject" value={SUBJECT} />
+
+            {/* Formspree honeypot: removed from layout, tab order and the accessibility tree. */}
+            <div class="contact-form__trap" aria-hidden="true">
+              <label>
+                Leave this field empty
+                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+
+            <p class="contact-form__privacy">
+              Messages sent with this form are delivered to me through Formspree, a third-party form
+              service.
+            </p>
+
+            <div class="contact-form__actions">
+              <Button type="submit" data-submit>
+                Send message
+              </Button>
+            </div>
+
+            <div
+              class="contact-form__status"
+              role="status"
+              tabindex="-1"
+              data-form-status
+              data-email={email}
+            ></div>
+          </form>
+        </Panel>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  import '@/scripts/contact';
+</script>
+
+<style>
+  .contact {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .contact__body {
+    row-gap: var(--space-xl);
+    align-items: start;
+  }
+
+  /* ---- Direct channels ---------------------------------------------- */
+  .channels {
+    display: grid;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .channels__row {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .channels__row dd {
+    max-width: none;
+    color: var(--color-text);
+  }
+
+  .channels__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) var(--space-s);
+  }
+
+  .channels__address {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    font-size: var(--step-1);
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .channels__copy {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .contact :global(.channels__copy-btn[hidden]) {
+    display: none;
+  }
+
+  .channels__copy-status {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .channels__availability {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+  }
+
+  .channels__dot {
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    background: var(--coffee);
+    transform: translateY(-0.05em);
+  }
+
+  /* ---- Form --------------------------------------------------------- */
+  .contact-form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .contact-form__title {
+    font-size: var(--step-2);
+  }
+
+  .contact-form__note {
+    margin-block-start: calc(var(--space-s) * -1);
+    font-size: var(--step--1);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .field__label {
+    font-weight: var(--weight-semibold);
+    color: var(--color-heading);
+  }
+
+  .field__input {
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--color-line-strong); /* taupe-deep: 3.95:1 on bone */
+    border-radius: var(--radius-s);
+    background: var(--beige);
+    color: var(--color-text);
+    line-height: 1.4;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .field__input--area {
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  .field__input:hover {
+    border-color: var(--coffee);
+  }
+
+  .field__input:focus-visible {
+    border-color: var(--espresso);
+  }
+
+  .field__input[aria-invalid='true'] {
+    border-color: var(--espresso);
+    border-width: 2px;
+    padding: calc(0.65rem - 1px) calc(0.85rem - 1px);
+  }
+
+  .field__error {
+    display: flex;
+    gap: 0.5em;
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+    color: var(--espresso);
+  }
+
+  /* Text marker (not colour alone) for errors. */
+  .field__error::before {
+    content: '!';
+    content: '!' / ''; /* decorative: not read as part of the error */
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    margin-top: 0.15em;
+    border-radius: 50%;
+    background: var(--espresso);
+    color: var(--beige);
+    font-size: 0.8em;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+  }
+
+  .field__error[hidden] {
+    display: none;
+  }
+
+  .contact-form__trap {
+    display: none;
+  }
+
+  .contact-form__privacy {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .contact-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .contact-form__actions :global(.btn[aria-disabled='true']) {
+    cursor: progress;
+    transform: none;
+  }
+
+  .contact-form__status:empty {
+    display: none;
+  }
+
+  .contact-form__status {
+    padding: var(--space-s);
+    border: 1px solid var(--color-line-strong);
+    border-left-width: 3px;
+    border-radius: var(--radius-s);
+    background: var(--beige);
+    color: var(--color-text);
+  }
+
+  .contact-form__status:focus {
+    outline: none;
+  }
+
+  .contact-form__status:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .contact-form__status[data-tone='error'] {
+    border-left-color: var(--espresso);
+  }
+
+  .contact-form__status[data-tone='success'] {
+    border-left-color: var(--coffee);
+  }
+
+  /* ---- Layout ------------------------------------------------------- */
+  @media (min-width: 64rem) {
+    .contact__channels {
+      grid-column: 4 / 11;
+    }
+    .contact__body--with-form .contact__channels {
+      grid-column: 1 / 6;
+    }
+    .contact__body--with-form :global(.contact__panel) {
+      grid-column: 6 / -1;
+    }
+  }
+</style>

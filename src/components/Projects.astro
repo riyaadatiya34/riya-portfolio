@@ -1,0 +1,53 @@
+---
+/**
+ * Projects section (M4): published case studies only.
+ * Drafts (e.g. withheld entries) are excluded by getPublishedProjects().
+ */
+import SectionHeader from './SectionHeader.astro';
+import ProjectCase from './ProjectCase.astro';
+import { getPublishedProjects } from '@/lib/content';
+
+const projects = await getPublishedProjects();
+---
+
+<section id="projects" class="section projects" aria-labelledby="projects-title">
+  <div class="container">
+    <SectionHeader id="projects-title" eyebrow="01 — Selected work" title="Projects" layout="split">
+      <p>
+        Case studies covering scope, architecture and current status. Planned or unverified work is
+        labelled as proposed.
+      </p>
+    </SectionHeader>
+
+    {projects.length > 0 ? (
+      <ol class="projects__list" role="list">
+        {projects.map((project, i) => (
+          <li data-sand="card">
+            <ProjectCase project={project} index={i + 1} />
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="muted">Project case studies are being prepared.</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .projects {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .projects__list {
+    display: grid;
+    gap: var(--space-xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cards span the container; the global li reading measure is for prose. */
+  .projects__list > li {
+    max-width: none;
+  }
+</style>

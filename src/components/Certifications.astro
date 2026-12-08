@@ -1,0 +1,137 @@
+---
+/**
+ * Certifications (M5): exactly as listed in src/content/certifications.json.
+ * Issue dates and "View credential" links render ONLY when present in the data;
+ * none are invented.
+ */
+import SectionHeader from './SectionHeader.astro';
+import Panel from './Panel.astro';
+import { getSortedCollection } from '@/lib/content';
+
+const certs = await getSortedCollection('certifications');
+---
+
+<section id="certifications" class="section certifications" aria-labelledby="certifications-title">
+  <div class="container">
+    <SectionHeader
+      id="certifications-title"
+      eyebrow="04 — Credentials"
+      title="Certifications"
+      layout="split"
+    >
+      <p>Certifications and the organisations that issued them.</p>
+    </SectionHeader>
+
+    <ul class="certs" role="list">
+      {certs.map((cert, i) => {
+        const c = cert.data;
+        const headingId = `cert-${cert.id}`;
+        return (
+          <li class="certs__item" data-sand="card">
+            <Panel
+              as="article"
+              class="cert"
+              label={`Credential · ${String(i + 1).padStart(2, '0')}`}
+              aria-labelledby={headingId}
+            >
+              <div class="cert__body">
+                <h3 id={headingId} class="cert__title">
+                  {c.title}
+                </h3>
+                <dl class="cert__meta">
+                  <div>
+                    <dt class="mono-label">Issuer</dt>
+                    <dd>
+                      {c.issuer}
+                      {c.platform && <span class="muted"> · via {c.platform}</span>}
+                    </dd>
+                  </div>
+                  {c.issued && (
+                    <div>
+                      <dt class="mono-label">Issued</dt>
+                      <dd class="tabular">{c.issued}</dd>
+                    </div>
+                  )}
+                </dl>
+                {c.url && (
+                  <a class="cert__link" href={c.url} rel="noopener">
+                    View credential<span class="visually-hidden">: {c.title}</span>
+                    <span aria-hidden="true"> →</span>
+                  </a>
+                )}
+              </div>
+            </Panel>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .certifications {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .certs {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .certs__item {
+    display: grid;
+    max-width: none;
+  }
+
+  .certs__item :global(.cert) {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .cert__body {
+    display: grid;
+    gap: var(--space-m);
+    align-content: space-between;
+    height: 100%;
+  }
+
+  .cert__title {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+
+  .cert__meta {
+    display: grid;
+    gap: var(--space-xs);
+    padding-block-start: var(--space-s);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .cert__meta > div {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .cert__meta dd {
+    color: var(--color-text);
+  }
+
+  .cert__link {
+    font-weight: var(--weight-medium);
+  }
+
+  @media (min-width: 40rem) {
+    .certs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .certs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

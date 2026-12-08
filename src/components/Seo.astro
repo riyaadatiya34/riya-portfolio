@@ -1,0 +1,80 @@
+---
+/**
+ * Page metadata: title, description, robots, canonical, Open Graph / Twitter
+ * cards, and (home page only) Person JSON-LD.
+ *
+ * Absolute URLs (canonical, og:url, og:image) need a known origin, so they are
+ * only emitted once SITE_URL is set. Every page is noindex until
+ * `site.launched` is true (M9).
+ */
+import { site } from '@/config/site';
+import { getSortedCollection } from '@/lib/content';
+import { isHttpsUrl } from '@/lib/contact';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Exclude the page from search engines regardless of launch state (e.g. 404). */
+  noindex?: boolean;
+  /** Emit Person structured data (home page only). */
+  person?: boolean;
+}
+
+const { title, description = site.description, noindex = false, person = false } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : site.title;
+const robotsNoindex = noindex || !site.launched;
+// Pages that are always noindex (e.g. the 404, served at arbitrary URLs) get no canonical.
+const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+
+// Social preview image (public/og-image.png, 1200 x 630).
+const OG_IMAGE = { path: '/og-image.png', width: 1200, height: 630 };
+const ogImage = Astro.site ? new URL(OG_IMAGE.path, Astro.site).href : undefined;
+const ogImageAlt = `${site.name}: ${site.role}. B.Tech in Artificial Intelligence, Parul Institute of Technology.`;
+
+// Person structured data: only verified facts already shown on the page.
+let personData: string | undefined;
+if (person) {
+  const skills = await getSortedCollection('skills');
+  const sameAs = [site.social.linkedin, site.social.github].filter(isHttpsUrl);
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: site.name,
+    description: 'Artificial Intelligence student and aspiring software developer.',
+    email: `mailto:${site.contact.email}`,
+    affiliation: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Parul Institute of Technology',
+      address: { '@type': 'PostalAddress', addressRegion: 'Gujarat', addressCountry: 'IN' },
+    },
+    knowsAbout: skills.flatMap((g) => g.data.items.map((i) => i.name)),
+    ...(Astro.site ? { url: new URL('/', Astro.site).href } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+  // Escape "<" so the JSON can never terminate the surrounding element.
+  personData = JSON.stringify(data).replace(/</g, '\\u003c');
+}
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{canonical && <link rel="canonical" href={canonical} />}
+{robotsNoindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:locale" content="en_IN" />
+{canonical && <meta property="og:url" content={canonical} />}
+{ogImage && <meta property="og:image" content={ogImage} />}
+{ogImage && <meta property="og:image:type" content="image/png" />}
+{ogImage && <meta property="og:image:width" content={String(OG_IMAGE.width)} />}
+{ogImage && <meta property="og:image:height" content={String(OG_IMAGE.height)} />}
+{ogImage && <meta property="og:image:alt" content={ogImageAlt} />}
+<meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+{ogImage && <meta name="twitter:image" content={ogImage} />}
+{ogImage && <meta name="twitter:image:alt" content={ogImageAlt} />}
+{personData && <script type="application/ld+json" is:inline set:html={personData} />}

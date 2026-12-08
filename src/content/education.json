@@ -1,0 +1,32 @@
+[
+  {
+    "id": "btech",
+    "order": 1,
+    "qualification": "B.Tech",
+    "field": "Artificial Intelligence",
+    "institution": "Parul Institute of Technology",
+    "location": "Gujarat",
+    "period": "2023 – Present",
+    "result": "CGPA 8.18 / 10",
+    "current": true
+  },
+  {
+    "id": "hsc",
+    "order": 2,
+    "qualification": "Higher Secondary",
+    "field": "Physics, Chemistry, Mathematics",
+    "institution": "Global Public School and Jr. College",
+    "location": "Maharashtra",
+    "period": "2022",
+    "result": "75%"
+  },
+  {
+    "id": "ssc",
+    "order": 3,
+    "qualification": "Secondary School",
+    "institution": "KK Wagh Universal School",
+    "location": "Maharashtra",
+    "period": "2020",
+    "result": "85%"
+  }
+]

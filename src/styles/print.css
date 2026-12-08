@@ -1,0 +1,88 @@
+/* =============================================================================
+   Print — a clean, ink-friendly copy of the portfolio (e.g. printed or saved
+   as PDF by a recruiter). Screen design is untouched.
+   - Interactive-only UI is removed: navigation, skip link, buttons, the
+     contact form (it cannot be used on paper), the sand canvas, decorations.
+   - Paper colours: white background, near-black text, hairlines kept.
+   - Link destinations are printed after external and email links.
+   - Cards and timeline entries avoid splitting across pages.
+   Sand-effect states are neutralised in sand.css's own print block.
+   ========================================================================== */
+
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #1a1612 !important;
+    font-size: 11pt;
+  }
+
+  /* Interactive-only and decorative elements. */
+  .masthead,
+  .skip-link,
+  .site-footer__top,
+  .hero__actions,
+  .hero__visual,
+  .sand-layer,
+  .contact__panel,
+  [data-copy-email],
+  [data-copy-status],
+  .pattern,
+  .motif {
+    display: none !important;
+  }
+
+  .section,
+  .hero,
+  .focus-strip {
+    padding-block: 10mm 0 !important;
+  }
+
+  .site-footer {
+    margin-block-start: 10mm;
+  }
+
+  .panel,
+  .section--alt,
+  .section--inverse,
+  .tag,
+  .arch,
+  .arch__layer {
+    background: #fff !important;
+    color: #1a1612 !important;
+    box-shadow: none !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: #1a1612 !important;
+    break-after: avoid;
+  }
+
+  /* Keep self-contained blocks together. */
+  .panel,
+  .case,
+  .timeline__item,
+  .skills__group,
+  .cert,
+  .channels__row {
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit !important;
+  }
+
+  /* Show where external and email links go. */
+  main a[href^='http']::after,
+  main a[href^='mailto:']:not(.channels__address)::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+}

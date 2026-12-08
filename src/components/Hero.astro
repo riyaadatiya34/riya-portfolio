@@ -1,0 +1,233 @@
+---
+/**
+ * Hero: asymmetric 7 / 5 composition on the 12-column grid.
+ * Left: identity, role, education, availability, CTAs. Right: abstract graphic.
+ *
+ * Role/education lines use a container query on the text column: when there is
+ * room they sit on one line with a "·" separator; otherwise each phrase gets its
+ * own line and the separator is hidden — so it can never dangle at a line end.
+ *
+ * Entrance (~1s incl. graphic) only with JS + no reduced-motion preference.
+ */
+import Button from './Button.astro';
+import HeroGraphic from './HeroGraphic.astro';
+import Pattern from './Pattern.astro';
+---
+
+<section id="intro" class="hero" aria-labelledby="hero-title">
+  <div class="container grid-12 hero__grid">
+    <div class="hero__text">
+      <p class="mono-label kicker" data-enter style="--d: 0ms">
+        AI / Software / Engineering
+      </p>
+
+      <h1 id="hero-title" class="hero__name" data-enter style="--d: 80ms">
+        <span class="hero__name-line">Riya</span> <span class="hero__name-line">Adatiya</span>
+      </h1>
+
+      <p class="hero__role" data-enter style="--d: 180ms">
+        <span class="hero__phrase">Artificial Intelligence Student</span>
+        <span class="hero__sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="visually-hidden">, </span>
+        <span class="hero__phrase">Aspiring Software Developer</span>
+      </p>
+
+      <dl class="hero__facts" data-enter style="--d: 260ms">
+        <div class="hero__fact">
+          <dt class="mono-label">Education</dt>
+          <dd>
+            <span class="hero__phrase">B.Tech in Artificial Intelligence</span>
+            <span class="hero__sep" aria-hidden="true">
+              ·
+            </span>
+            <span class="visually-hidden">, </span>
+            <span class="hero__phrase">Parul Institute of Technology</span>
+          </dd>
+        </div>
+        <div class="hero__fact">
+          <dt class="mono-label">Availability</dt>
+          <dd class="hero__availability">
+            <span class="hero__status" aria-hidden="true"></span>
+            <span>Open to internships and opportunities in AI and software development</span>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="hero__actions" data-enter style="--d: 340ms">
+        <Button href="#projects" arrow>
+          View Projects
+        </Button>
+        <Button href="#contact" variant="secondary">
+          Get in Touch
+        </Button>
+      </div>
+    </div>
+
+    <div class="hero__visual">
+      <Pattern variant="dots" fade class="hero__dots" />
+      <HeroGraphic />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 1.25rem + 5vw, 6rem) clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  .hero__grid {
+    align-items: center;
+    row-gap: var(--space-xl);
+  }
+
+  /* ---- Text column -------------------------------------------------- */
+  .hero__text {
+    container: hero-text / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .hero__name {
+    margin-block: var(--space-2xs) var(--space-3xs);
+    font-size: var(--step-hero);
+    font-weight: var(--weight-semibold);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    color: var(--color-heading);
+  }
+
+  .hero__name-line {
+    display: block;
+  }
+
+  .hero__role {
+    font-size: var(--step-1);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  /* Phrases stack by default; see container query below. */
+  .hero__phrase {
+    display: block;
+  }
+  .hero__sep {
+    display: none;
+    margin-inline: 0.3em;
+    color: var(--color-decor);
+  }
+
+  .hero__facts {
+    display: grid;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .hero__fact {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-xs);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .hero__fact dd {
+    color: var(--color-text);
+  }
+
+  .hero__availability {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+  }
+
+  .hero__status {
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    background: var(--coffee);
+    transform: translateY(-0.05em);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-block-start: var(--space-2xs);
+  }
+
+  /* Wide text column: label/value side by side, phrases on one line. */
+  @container hero-text (min-width: 34rem) {
+    .hero__fact {
+      grid-template-columns: 8rem 1fr;
+      align-items: baseline;
+      gap: var(--space-s);
+    }
+  }
+  @container hero-text (min-width: 40rem) {
+    .hero__phrase {
+      display: inline;
+    }
+    .hero__sep {
+      display: inline-block;
+    }
+  }
+
+  /* ---- Visual column ------------------------------------------------ */
+  .hero__visual {
+    container: hero-visual / inline-size;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 22rem);
+    justify-self: center;
+  }
+
+  .hero__visual :global(.hero__dots) {
+    opacity: 0.4;
+  }
+
+  @media (min-width: 48rem) {
+    .hero__text {
+      grid-column: 1 / 8;
+    }
+    .hero__visual {
+      grid-column: 8 / -1;
+      width: 100%;
+      max-width: 32rem;
+      justify-self: end;
+    }
+  }
+
+  /* Phones: full-width, thumb-friendly CTAs. */
+  @media (max-width: 30rem) {
+    .hero__actions {
+      flex-direction: column;
+    }
+  }
+
+  /* ---- Entrance (JS present + motion allowed only) ------------------ */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero [data-enter] {
+      animation: hero-rise 420ms var(--ease-out) both;
+      animation-delay: var(--d, 0ms);
+    }
+    :global(.js) .hero__visual :global(.hero__dots) {
+      animation: hero-fade 600ms var(--ease-out) 150ms both;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

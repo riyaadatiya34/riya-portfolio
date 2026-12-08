@@ -1,0 +1,34 @@
+---
+/**
+ * Home. M3: masthead, hero, focus strip, footer. M4: about + projects.
+ * M5: skills, education, certifications. M6: contact (channels + Formspree form).
+ * noindex until site.launched is true (see src/config/site.ts).
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Masthead from '@/components/Masthead.astro';
+import Hero from '@/components/Hero.astro';
+import FocusStrip from '@/components/FocusStrip.astro';
+import Footer from '@/components/Footer.astro';
+import About from '@/components/About.astro';
+import Projects from '@/components/Projects.astro';
+import Skills from '@/components/Skills.astro';
+import Education from '@/components/Education.astro';
+import Certifications from '@/components/Certifications.astro';
+import Contact from '@/components/Contact.astro';
+---
+
+<BaseLayout person>
+  <Masthead slot="header" />
+
+  <Hero />
+  <FocusStrip />
+  <About />
+  <Projects />
+
+  <Skills />
+  <Education />
+  <Certifications />
+  <Contact />
+
+  <Footer slot="footer" />
+</BaseLayout>

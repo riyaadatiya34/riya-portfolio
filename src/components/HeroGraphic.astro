@@ -1,0 +1,252 @@
+---
+/**
+ * Hero illustration: an abstract "forward pass" — input values flowing through
+ * two hidden layers to a single output, with one highlighted inference path.
+ * Original inline SVG; decorative only (aria-hidden). Generic layer labels only:
+ * no numbers or claims.
+ *
+ * Entrance (JS + motion allowed only): edges and nodes fade in, then the active
+ * path draws. Without JS or with reduced motion the graphic is static and complete.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const X = { input: 72, h1: 192, h2: 312, out: 420 };
+const input = [120, 176, 232, 288, 344, 400];
+const h1 = [148, 204, 260, 316, 372];
+const h2 = [176, 232, 288, 344];
+const outY = 260;
+/** Fill strength of each input square — purely visual. */
+const values = [0.35, 0.9, 0.55, 0.2, 0.7, 0.45];
+/** Indexes of the highlighted path through each layer. */
+const path = { input: 1, h1: 1, h2: 1 };
+
+/** Horizontal S-curve between two points. */
+const curve = (x1: number, y1: number, x2: number, y2: number) => {
+  const mx = (x1 + x2) / 2;
+  return `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+};
+
+const edges = [
+  ...input.flatMap((y1) => h1.map((y2) => curve(X.input + 7, y1, X.h1 - 7, y2))),
+  ...h1.flatMap((y1) => h2.map((y2) => curve(X.h1 + 7, y1, X.h2 - 7, y2))),
+  ...h2.map((y1) => curve(X.h2 + 7, y1, X.out - 10, outY)),
+];
+
+const activePath = [
+  curve(X.input + 7, input[path.input]!, X.h1 - 7, h1[path.h1]!),
+  curve(X.h1 + 7, h1[path.h1]!, X.h2 - 7, h2[path.h2]!),
+  curve(X.h2 + 7, h2[path.h2]!, X.out - 10, outY),
+];
+
+const layerLabels = [
+  { x: X.input, t: 'x' },
+  { x: X.h1, t: 'h₁' },
+  { x: X.h2, t: 'h₂' },
+  { x: X.out, t: 'ŷ' },
+];
+
+const corner = (x: number, y: number, dx: number, dy: number) =>
+  `M${x} ${y + dy * 14}V${y}H${x + dx * 14}`;
+---
+
+<svg
+  class:list={['hero-graphic', className]}
+  viewBox="0 0 480 520"
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+>
+  <!-- Registration marks -->
+  <g class="hg-guide">
+    <path d={corner(20, 20, 1, 1)} />
+    <path d={corner(460, 20, -1, 1)} />
+    <path d={corner(20, 500, 1, -1)} />
+    <path d={corner(460, 500, -1, -1)} />
+  </g>
+
+  <!-- Annotations -->
+  <g class="hg-text">
+    <text x="44" y="62">
+      FIG. 01 — FORWARD PASS
+    </text>
+    <text x="436" y="62" text-anchor="end">
+      f(x) → ŷ
+    </text>
+  </g>
+
+  <!-- Passive connections -->
+  <g class="hg-edges">
+    {edges.map((d) => (
+      <path d={d} />
+    ))}
+  </g>
+
+  <!-- Highlighted inference path -->
+  <g class="hg-active">
+    {activePath.map((d) => (
+      <path d={d} pathLength="1" />
+    ))}
+  </g>
+
+  <!-- Output rings -->
+  <g class="hg-rings">
+    <circle cx={X.out} cy={outY} r="22" />
+    <circle cx={X.out} cy={outY} r="38" stroke-dasharray="2 5" />
+  </g>
+
+  <!-- Nodes -->
+  <g class="hg-nodes">
+    {input.map((y, i) => (
+      <rect
+        x={X.input - 7}
+        y={y - 7}
+        width="14"
+        height="14"
+        rx="1.5"
+        class:list={['hg-input', { 'is-active': i === path.input }]}
+        style={`--v:${values[i]}`}
+      />
+    ))}
+    {h1.map((y, i) => (
+      <circle cx={X.h1} cy={y} r="7" class:list={['hg-node', { 'is-active': i === path.h1 }]} />
+    ))}
+    {h2.map((y, i) => (
+      <circle cx={X.h2} cy={y} r="7" class:list={['hg-node', { 'is-active': i === path.h2 }]} />
+    ))}
+    <circle cx={X.out} cy={outY} r="10" class="hg-node is-active" />
+  </g>
+
+  <!-- Layer axis -->
+  <g class="hg-guide">
+    <path d="M44 452H436" />
+    {layerLabels.map(({ x }) => (
+      <path d={`M${x} 446V458`} />
+    ))}
+  </g>
+  <g class="hg-text hg-text--axis">
+    {layerLabels.map(({ x, t }) => (
+      <text x={x} y="482" text-anchor="middle">
+        {t}
+      </text>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .hero-graphic {
+    position: relative;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .hg-guide {
+    stroke: var(--taupe);
+    stroke-width: 1;
+  }
+
+  .hg-text {
+    fill: var(--stone);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+  .hg-text--axis {
+    font-size: 13px;
+    fill: var(--coffee);
+  }
+
+  .hg-edges {
+    stroke: var(--taupe);
+    stroke-width: 0.8;
+    opacity: 0.42;
+  }
+
+  .hg-active {
+    stroke: var(--espresso);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+
+  .hg-rings {
+    stroke: var(--taupe);
+    stroke-width: 1;
+  }
+
+  .hg-node {
+    fill: var(--beige);
+    stroke: var(--coffee);
+    stroke-width: 1.4;
+  }
+  .hg-node.is-active {
+    fill: var(--espresso);
+    stroke: var(--espresso);
+  }
+
+  /* Input squares: fill strength encodes an (arbitrary) value. */
+  .hg-input {
+    fill: color-mix(in srgb, var(--coffee) calc(var(--v) * 100%), var(--beige));
+    stroke: var(--coffee);
+    stroke-width: 1;
+  }
+  .hg-input.is-active {
+    fill: var(--espresso);
+    stroke: var(--espresso);
+  }
+
+  /* Labels become unreadably small when the drawing is narrow (they render
+     at ~10.5px only near full size); the drawing stands on its own without them. */
+  @container hero-visual (max-width: 26rem) {
+    .hg-text {
+      display: none;
+    }
+  }
+  @media (max-width: 30rem) {
+    .hg-text {
+      display: none;
+    }
+  }
+
+  /* ---- Entrance (JS present + motion allowed only) -------------------- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hg-edges,
+    :global(.js) .hg-rings,
+    :global(.js) .hg-guide,
+    :global(.js) .hg-text {
+      animation: hg-fade 500ms var(--ease-out) 200ms both;
+    }
+    :global(.js) .hg-nodes {
+      animation: hg-fade 450ms var(--ease-out) 300ms both;
+    }
+    :global(.js) .hg-active path {
+      stroke-dasharray: 1;
+      animation: hg-draw 400ms var(--ease-in-out) both;
+    }
+    :global(.js) .hg-active path:nth-child(1) {
+      animation-delay: 450ms;
+    }
+    :global(.js) .hg-active path:nth-child(2) {
+      animation-delay: 550ms;
+    }
+    :global(.js) .hg-active path:nth-child(3) {
+      animation-delay: 650ms;
+    }
+  }
+
+  @keyframes hg-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes hg-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

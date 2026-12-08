@@ -1,0 +1,73 @@
+---
+/**
+ * Section heading block: mono kicker label (e.g. "01 — Selected work") + heading + intro.
+ * layout="split" places the kicker in a narrow left column on wide screens
+ * (asymmetric 3 / 9 grid); "stacked" keeps everything in one column.
+ */
+interface Props {
+  title: string;
+  id?: string;
+  eyebrow?: string;
+  level?: 1 | 2 | 3;
+  layout?: 'stacked' | 'split';
+}
+
+const { title, id, eyebrow, level = 2, layout = 'stacked' } = Astro.props;
+const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+---
+
+<header class:list={['section-header', `section-header--${layout}`]}>
+  <hgroup class="section-header__titles">
+    {eyebrow && (
+      <p class="mono-label kicker section-header__eyebrow" data-sand="text">
+        {eyebrow}
+      </p>
+    )}
+    <Heading id={id} data-sand="heading">
+      <slot name="title">{title}</slot>
+    </Heading>
+  </hgroup>
+  {Astro.slots.has('default') && (
+    <div class="section-header__intro" data-sand="text">
+      <slot />
+    </div>
+  )}
+</header>
+
+<style>
+  .section-header {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-end: var(--space-xl);
+  }
+
+  .section-header__titles {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .section-header__intro {
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .section-header--split {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+    }
+    .section-header--split .section-header__titles {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+    }
+    .section-header--split .section-header__eyebrow {
+      grid-column: 1 / 4;
+    }
+    .section-header--split :is(h1, h2, h3) {
+      grid-column: 4 / -1;
+    }
+    .section-header--split .section-header__intro {
+      grid-column: 4 / 11;
+    }
+  }
+</style>

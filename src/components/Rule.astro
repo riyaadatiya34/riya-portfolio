@@ -1,0 +1,56 @@
+---
+/**
+ * Dividers. Sections provide semantic structure, so rules are decorative (aria-hidden).
+ * Any `label`/`meta` text is ornamental and must never carry unique information.
+ */
+interface Props {
+  variant?: 'hairline' | 'strong' | 'ticks' | 'label';
+  label?: string;
+  meta?: string;
+  class?: string;
+}
+const { variant = 'hairline', label, meta, class: className } = Astro.props;
+---
+
+<div class:list={['rule', `rule--${variant}`, className]} aria-hidden="true">
+  {variant === 'label' && (
+    <>
+      {label && <span class="mono-label">{label}</span>}
+      <span class="rule__line" />
+      {meta && <span class="mono-label">{meta}</span>}
+    </>
+  )}
+</div>
+
+<style>
+  .rule {
+    margin-block: var(--space-l);
+  }
+  .rule--hairline {
+    border-top: 1px solid var(--color-line);
+  }
+  .rule--strong {
+    border-top: 1px solid var(--color-heading);
+  }
+  /* Measurement ticks: minor every 8px, major every 64px. */
+  .rule--ticks {
+    height: 10px;
+    border-bottom: 1px solid var(--color-decor);
+    background:
+      repeating-linear-gradient(to right, var(--color-decor) 0 1px, transparent 1px 64px) bottom /
+        100% 10px no-repeat,
+      repeating-linear-gradient(to right, var(--color-decor) 0 1px, transparent 1px 8px) bottom /
+        100% 4px no-repeat;
+    opacity: 0.8;
+  }
+  .rule--label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .rule__line {
+    flex: 1;
+    height: 1px;
+    background: var(--color-line);
+  }
+</style>

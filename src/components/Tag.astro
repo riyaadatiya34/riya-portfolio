@@ -1,0 +1,67 @@
+---
+/** Small labels for technologies, categories and status. Text always meets AA. */
+interface Props {
+  variant?: 'filled' | 'outline' | 'mono' | 'status';
+  as?: 'span' | 'li';
+  class?: string;
+}
+const { variant = 'filled', as: Tag = 'span', class: className } = Astro.props;
+---
+
+<Tag class:list={['tag', `tag--${variant}`, className]}>
+  <slot />
+</Tag>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.22em 0.65em;
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+    line-height: 1.5;
+    color: var(--charcoal);
+    white-space: nowrap;
+  }
+
+  /* Sand chip — charcoal text 10.72:1. */
+  .tag--filled {
+    background: var(--sand);
+  }
+
+  /* Outline — taupe-deep border (3.95:1) on bone. */
+  .tag--outline {
+    border-color: var(--color-line-strong);
+    background: var(--bone);
+  }
+
+  /* Technical category label, e.g. "ML" / "BACKEND". */
+  .tag--mono {
+    border-color: var(--color-line-strong);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  /* Status: mono, coffee (5.59:1 on beige) with a square marker. */
+  .tag--status {
+    padding-inline: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--coffee);
+  }
+  .tag--status::before {
+    content: '';
+    width: 0.55em;
+    height: 0.55em;
+    background: currentColor;
+  }
+</style>

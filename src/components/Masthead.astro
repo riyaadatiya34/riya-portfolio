@@ -1,0 +1,434 @@
+---
+/**
+ * Site masthead: R·A monogram (left) + primary navigation (right).
+ *
+ * Progressive enhancement:
+ *  - No JS: links are always visible and wrap under the brand.
+ *  - JS (html.js): below 60rem the links collapse into a disclosure panel
+ *    controlled by an aria-expanded toggle. Escape closes it and returns focus
+ *    to the toggle; clicking outside, tabbing out of the masthead or choosing a
+ *    link also closes it.
+ *  - Active state: the current section is the last one whose top has passed
+ *    the masthead (+32px); at the bottom of the page the last section wins.
+ *    Choosing a nav link pins it until the visitor scrolls (wheel, touch or
+ *    scroll keys). Its link gets aria-current="true"; no animation.
+ */
+import Monogram from './Monogram.astro';
+import { site } from '@/config/site';
+
+const navItems = [
+  { href: '#projects', label: 'Projects', index: '01' },
+  { href: '#skills', label: 'Skills', index: '02' },
+  { href: '#education', label: 'Education', index: '03' },
+  { href: '#certifications', label: 'Certifications', index: '04' },
+  { href: '#contact', label: 'Contact', index: '05' },
+] as const;
+---
+
+<header class="masthead" data-masthead>
+  <div class="masthead__inner container">
+    <a class="brand" href="#top">
+      <Monogram />
+      <span class="brand__name">{site.name}</span>
+      <span class="visually-hidden">— back to top</span>
+    </a>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-nav-toggle
+    >
+      <span class="nav-toggle__icon" aria-hidden="true"></span>
+      <span data-nav-label>Menu</span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Primary" data-open="false">
+      <ul class="site-nav__list" role="list">
+        {navItems.map((item) => (
+          <li class="site-nav__item">
+            <a class="site-nav__link" href={item.href} data-nav-link>
+              <span class="site-nav__index" aria-hidden="true">
+                {item.index}
+              </span>
+              <span class="site-nav__label">{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-masthead]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const nav = header?.querySelector<HTMLElement>('#site-nav');
+  const label = toggle?.querySelector<HTMLElement>('[data-nav-label]');
+
+  /* ---- Disclosure menu ------------------------------------------------ */
+  if (header && toggle && nav) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    const setOpen = (open: boolean, returnFocus = false) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.dataset.open = String(open);
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+      if (!open && returnFocus) toggle.focus();
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        event.preventDefault();
+        setOpen(false, true);
+      }
+    });
+
+    nav.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a') && isOpen()) setOpen(false);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !header.contains(event.target as Node)) setOpen(false);
+    });
+
+    header.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (isOpen() && next && !header.contains(next)) setOpen(false);
+    });
+
+    window.matchMedia('(min-width: 60rem)').addEventListener('change', () => setOpen(false));
+  }
+
+  /* ---- Active section (aria-current) ---------------------------------- */
+  /*
+   * Rule: the current section is the last one whose top has passed just below
+   * the sticky masthead. At the very bottom of the page the last section wins
+   * (it may be too short to reach the top). Choosing an in-page link pins that
+   * section until the user scrolls by hand, so the highlight always matches
+   * the reader's choice even when the page cannot scroll that far.
+   */
+  if (header && nav) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
+    const ids = links.map((a) => a.hash.slice(1));
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    let pinned: string | null = null;
+
+    const setCurrent = (id: string | null) => {
+      for (const link of links) {
+        if (id && link.hash === `#${id}`) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    const compute = (): string | null => {
+      const doc = document.documentElement;
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+        return ids[ids.length - 1] ?? null;
+      }
+      const offset = header.getBoundingClientRect().height + 32;
+      let current: string | null = null;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= offset) current = section.id;
+      }
+      return current;
+    };
+
+    const update = () => setCurrent(pinned ?? compute());
+
+    document.addEventListener('click', (event) => {
+      const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor) return;
+      const id = anchor.hash.slice(1);
+      pinned = ids.includes(id) ? id : null;
+      update();
+    });
+
+    // Any manual scroll input releases the pin.
+    const release = () => {
+      if (pinned === null) return;
+      pinned = null;
+      update();
+    };
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('touchmove', release, { passive: true });
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key))
+        release();
+    });
+
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    // First measurement on the next frame, when layout is computed anyway,
+    // instead of forcing a synchronous layout while the page is still loading.
+    requestAnimationFrame(update);
+  }
+</script>
+
+<style>
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: color-mix(in srgb, var(--beige) 92%, transparent);
+    border-bottom: 1px solid var(--color-line);
+    backdrop-filter: blur(8px);
+  }
+
+  .masthead__inner {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    min-height: var(--masthead-h);
+  }
+
+  /* ---- Brand -------------------------------------------------------- */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--tap-target);
+    color: var(--charcoal);
+    text-decoration: none;
+  }
+
+  .brand:hover :global(.monogram) {
+    background: var(--espresso);
+    color: var(--color-on-accent);
+  }
+
+  .brand__name {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+  }
+
+  /* ---- Navigation (desktop + no-JS base) ---------------------------- */
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav__item {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Thin vertical separators between items. */
+  .site-nav__item + .site-nav__item::before {
+    content: '';
+    width: 1px;
+    height: 0.875rem;
+    background: var(--color-line-strong);
+    opacity: 0.45;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--tap-target);
+    padding-inline: var(--space-s);
+    color: var(--charcoal);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .site-nav__item:last-child .site-nav__link {
+    padding-inline-end: 0;
+  }
+
+  .site-nav__index {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    color: var(--coffee);
+  }
+
+  /* Underline draws under the label; stays full when active. */
+  .site-nav__label {
+    padding-block-end: 2px;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size var(--dur-base) var(--ease-out);
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link[aria-current='true'] {
+    color: var(--espresso);
+  }
+
+  .site-nav__link:hover .site-nav__label,
+  .site-nav__link:focus-visible .site-nav__label,
+  .site-nav__link[aria-current='true'] .site-nav__label {
+    background-size: 100% 1px;
+  }
+
+  /* ---- Toggle (JS, below desktop) ----------------------------------- */
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--tap-target);
+    padding: 0 var(--space-s);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--charcoal);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-toggle:hover {
+    border-color: var(--espresso);
+    color: var(--espresso);
+  }
+
+  /* Two-line icon that becomes a cross. */
+  .nav-toggle__icon {
+    position: relative;
+    width: 1rem;
+    height: 0.5rem;
+  }
+  .nav-toggle__icon::before,
+  .nav-toggle__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      top var(--dur-base) var(--ease-out);
+  }
+  .nav-toggle__icon::before {
+    top: 0;
+  }
+  .nav-toggle__icon::after {
+    top: calc(100% - 1.5px);
+  }
+  .nav-toggle[aria-expanded='true'] .nav-toggle__icon::before {
+    top: calc(50% - 0.75px);
+    transform: rotate(45deg);
+  }
+  .nav-toggle[aria-expanded='true'] .nav-toggle__icon::after {
+    top: calc(50% - 0.75px);
+    transform: rotate(-45deg);
+  }
+
+  /* ---- Mobile / tablet with JS: disclosure panel -------------------- */
+  @media (max-width: 59.99rem) {
+    :global(.js) .nav-toggle {
+      display: inline-flex;
+    }
+
+    :global(.js) .site-nav {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      display: none;
+      /* Full-bleed panel without widening the page. */
+      margin-inline: calc(-1 * var(--gutter));
+      padding: var(--space-2xs) var(--gutter) var(--space-l);
+      background-color: var(--beige);
+      border-bottom: 1px solid var(--color-line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    :global(.js) .site-nav[data-open='true'] {
+      display: block;
+      animation: panel-in var(--dur-base) var(--ease-out);
+    }
+
+    :global(.js) .site-nav__list {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    :global(.js) .site-nav__item + .site-nav__item::before {
+      display: none;
+    }
+
+    :global(.js) .site-nav__item + .site-nav__item {
+      border-top: 1px solid var(--color-line);
+    }
+
+    :global(.js) .site-nav__link {
+      flex: 1;
+      gap: var(--space-s);
+      min-height: 3.5rem;
+      padding-inline: 0;
+      font-size: var(--step-2);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    :global(.js) .site-nav__index {
+      display: inline-block;
+      min-width: 2rem;
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  /* Very narrow screens: drop the wordmark, keep the monogram. */
+  @media (max-width: 22rem) {
+    .brand__name {
+      display: none;
+    }
+  }
+
+  /* No-JS small screens: give the wrapped links room. */
+  @media (max-width: 30rem) {
+    :global(html:not(.js)) .brand__name {
+      display: none;
+    }
+    :global(html:not(.js)) .site-nav__link {
+      padding-inline: var(--space-xs);
+    }
+  }
+</style>

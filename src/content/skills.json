@@ -1,0 +1,36 @@
+[
+  {
+    "id": "languages",
+    "label": "Languages",
+    "order": 1,
+    "items": [{ "name": "C" }, { "name": "Java" }, { "name": "Python" }]
+  },
+  { "id": "frameworks", "label": "Frameworks", "order": 2, "items": [{ "name": "Spring Boot" }] },
+  {
+    "id": "libraries",
+    "label": "Libraries",
+    "order": 3,
+    "items": [{ "name": "NumPy" }, { "name": "Pandas" }, { "name": "Matplotlib" }]
+  },
+  {
+    "id": "databases",
+    "label": "Databases",
+    "order": 4,
+    "items": [{ "name": "SQL" }, { "name": "PostgreSQL" }]
+  },
+  { "id": "cloud", "label": "Cloud", "order": 5, "items": [{ "name": "AWS" }] },
+  {
+    "id": "tools",
+    "label": "Tools",
+    "order": 6,
+    "items": [
+      { "name": "Git" },
+      { "name": "GitHub" },
+      { "name": "VS Code" },
+      { "name": "Visual Studio" },
+      { "name": "IntelliJ IDEA" },
+      { "name": "Eclipse" },
+      { "name": "Figma" }
+    ]
+  }
+]

@@ -1,0 +1,175 @@
+---
+/**
+ * Education (M5): academic record, most recent first, as listed in
+ * src/content/education.json. Rendered as an ordered timeline.
+ */
+import SectionHeader from './SectionHeader.astro';
+import Tag from './Tag.astro';
+import { getSortedCollection } from '@/lib/content';
+
+const entries = await getSortedCollection('education');
+---
+
+<section id="education" class="section education" aria-labelledby="education-title">
+  <div class="container">
+    <SectionHeader
+      id="education-title"
+      eyebrow="03 — Academic record"
+      title="Education"
+      layout="split"
+    >
+      <p>Formal education, most recent first.</p>
+    </SectionHeader>
+
+    <div class="grid-12">
+      <ol class="timeline" role="list">
+        {entries.map((entry) => {
+          const e = entry.data;
+          const headingId = `education-${entry.id}`;
+          return (
+            <li class:list={['timeline__item', { 'is-current': e.current }]} data-sand="row">
+              <p class="timeline__period tabular">
+                <span class="visually-hidden">Period: </span>
+                {e.period}
+              </p>
+              <article class="timeline__body" aria-labelledby={headingId}>
+                <header class="timeline__header">
+                  <h3 id={headingId} class="timeline__title">
+                    {e.qualification}
+                    {e.field && <span class="timeline__field">{e.field}</span>}
+                  </h3>
+                  {e.current && <Tag variant="status">Current</Tag>}
+                </header>
+                <p class="timeline__institution">{`${e.institution}, ${e.location}`}</p>
+                <dl class="timeline__result">
+                  <dt class="mono-label">Result</dt>
+                  <dd class="tabular">{e.result}</dd>
+                </dl>
+              </article>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .education {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .timeline {
+    --rail: 0.3rem;
+    position: relative;
+    display: grid;
+    gap: var(--space-l);
+    margin: 0;
+    padding: 0 0 0 1.75rem;
+    list-style: none;
+  }
+
+  /* Vertical rail with square nodes — same language as the project diagram. */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: var(--rail);
+    border-left: 1px solid var(--color-line-strong);
+    opacity: 0.6;
+  }
+
+  .timeline__item {
+    position: relative;
+    display: grid;
+    gap: var(--space-2xs);
+    max-width: none;
+  }
+
+  .timeline__item::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: calc(-1.75rem + var(--rail) - 4px);
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--coffee);
+    background: var(--beige);
+  }
+
+  .timeline__item.is-current::before {
+    border-color: var(--espresso);
+    background: var(--espresso);
+  }
+
+  .timeline__period {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.02em;
+    color: var(--coffee);
+  }
+
+  .timeline__body {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-block-end: var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .timeline__item:last-child .timeline__body {
+    padding-block-end: 0;
+    border-bottom: 0;
+  }
+
+  .timeline__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+  }
+
+  .timeline__title {
+    display: grid;
+    gap: var(--space-3xs);
+    font-size: var(--step-2);
+  }
+
+  .timeline__field {
+    font-size: var(--step-0);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+    color: var(--color-text);
+  }
+
+  .timeline__institution {
+    color: var(--color-text);
+  }
+
+  .timeline__result {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+
+  .timeline__result dd {
+    font-weight: var(--weight-semibold);
+    color: var(--color-heading);
+  }
+
+  /* Period in its own column on wider screens. */
+  @media (min-width: 48rem) {
+    .timeline__item {
+      grid-template-columns: 10rem 1fr;
+      gap: var(--space-m);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .timeline {
+      grid-column: 4 / 11;
+    }
+  }
+</style>

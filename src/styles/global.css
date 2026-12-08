@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Global base: reset, page, focus, layout primitives, accessibility utilities
+   ========================================================================== */
+
+/* ---- Reset ------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keeps anchored headings clear of the sticky masthead. */
+  scroll-padding-top: calc(var(--masthead-h) + var(--space-m));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+img,
+svg,
+picture,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+
+/* ---- Page --------------------------------------------------------------- */
+body {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--charcoal);
+}
+
+/* ---- Focus: always visible for keyboard users -------------------------- */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-s);
+}
+
+/* ---- Skip link ---------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--space-s);
+  inset-block-start: var(--space-s);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-s);
+  background: var(--espresso);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---- Layout primitives ------------------------------------------------- */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+
+.container--narrow {
+  width: min(100% - 2 * var(--gutter), var(--container-narrow));
+  margin-inline: auto;
+}
+
+/* 12-column grid for asymmetric editorial layouts.
+   Children default to full width; place them with grid-column at breakpoints. */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.grid-12 > * {
+  grid-column: 1 / -1;
+}
+
+.section {
+  padding-block: var(--space-section);
+}
+
+/* Secondary surface band. Coffee links still pass on sand (4.58:1). */
+.section--alt {
+  background-color: var(--sand);
+}
+
+/* Inverse band (espresso). All roles remapped to verified pairs:
+   beige text 9.82 · line 6.87 · sand 8.06 · taupe 3.59 (decorative/large only). */
+.section--inverse {
+  --color-text: var(--beige);
+  --color-text-muted: var(--line);
+  --color-heading: var(--beige);
+  --color-link: var(--sand);
+  --color-link-hover: var(--beige);
+  --color-line: rgb(242 235 221 / 0.18);
+  --color-line-strong: var(--taupe);
+  --color-focus: var(--sand);
+  --color-accent: var(--sand);
+  --pattern-bg: var(--espresso);
+  --motif-bg: var(--espresso);
+  background-color: var(--espresso);
+  color: var(--color-text);
+}
+
+.stack > * + * {
+  margin-block-start: var(--stack-space, var(--space-m));
+}
+
+/* ---- Accessibility utilities ------------------------------------------ */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ---- Global reduced-motion safety net ---------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

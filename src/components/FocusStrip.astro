@@ -1,0 +1,73 @@
+---
+/** Compact technical identity strip: focus areas as mono labels with thin separators. */
+const areas = ['AI & Machine Learning', 'Software Development', 'Engineering'] as const;
+---
+
+<section class="focus-strip" aria-label="Focus areas">
+  <div class="container">
+    <ul class="focus-strip__list" role="list">
+      {areas.map((area, i) => (
+        <li class="focus-strip__item">
+          <span class="focus-strip__index" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span class="focus-strip__label">{area}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .focus-strip {
+    border-block: 1px solid var(--color-line);
+  }
+
+  .focus-strip__list {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .focus-strip__item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .focus-strip__item + .focus-strip__item {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .focus-strip__index {
+    color: var(--coffee);
+  }
+
+  .focus-strip__label {
+    color: var(--charcoal);
+  }
+
+  @media (min-width: 48rem) {
+    .focus-strip__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .focus-strip__item {
+      padding-block: var(--space-m);
+      padding-inline: var(--space-m);
+    }
+    .focus-strip__item:first-child {
+      padding-inline-start: 0;
+    }
+    .focus-strip__item + .focus-strip__item {
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+    }
+  }
+</style>

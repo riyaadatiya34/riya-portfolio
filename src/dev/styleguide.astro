@@ -1,0 +1,680 @@
+---
+/**
+ * Internal design-system reference (M2 · technical-editorial direction).
+ * Development only: injected at /styleguide by `astro dev` (see astro.config.mjs)
+ * and never part of a production build. Also noindex.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import Button from '@/components/Button.astro';
+import Tag from '@/components/Tag.astro';
+import Rule from '@/components/Rule.astro';
+import Panel from '@/components/Panel.astro';
+import Pattern from '@/components/Pattern.astro';
+import Motif from '@/components/Motif.astro';
+import { contrastRatio, wcagRating } from '@/lib/contrast';
+import { getPublishedProjects, getSortedCollection } from '@/lib/content';
+import { getCollection } from 'astro:content';
+
+const BG = { beige: '#F2EBDD', sand: '#E2D5C1', espresso: '#493426' };
+const swatches = [
+  { token: '--beige', hex: '#F2EBDD', name: 'Warm beige', role: 'Main background' },
+  { token: '--bone', hex: '#F8F4EC', name: 'Bone', role: 'Cards, inputs' },
+  { token: '--sand', hex: '#E2D5C1', name: 'Light sand', role: 'Secondary surfaces' },
+  { token: '--line', hex: '#D3C5AF', name: 'Line', role: 'Hairlines (decorative)' },
+  { token: '--taupe', hex: '#A68A6D', name: 'Taupe', role: 'Patterns, accents (decorative)' },
+  { token: '--taupe-deep', hex: '#8A6F54', name: 'Deep taupe', role: 'UI borders (≥3:1)' },
+  { token: '--coffee', hex: '#76563D', name: 'Coffee', role: 'Links, secondary accent' },
+  { token: '--stone', hex: '#5F5045', name: 'Stone', role: 'Muted text' },
+  { token: '--espresso', hex: '#493426', name: 'Espresso', role: 'Headings, primary actions' },
+  { token: '--charcoal', hex: '#29231F', name: 'Charcoal', role: 'Body text' },
+].map((s) => ({
+  ...s,
+  ratios: Object.entries(BG).map(([bg, hex]) => {
+    const r = contrastRatio(s.hex, hex);
+    return { bg, ratio: r.toFixed(2), rating: wcagRating(r) };
+  }),
+}));
+
+const typeScale = [
+  { token: '--step-hero', sample: 'Riya Adatiya', weight: 600 },
+  { token: '--step-5', sample: 'Selected work', weight: 600 },
+  { token: '--step-4', sample: 'Technical toolkit', weight: 600 },
+  { token: '--step-3', sample: 'Academic record', weight: 600 },
+  { token: '--step-2', sample: 'Project title', weight: 600 },
+  { token: '--step-1', sample: 'Lede and sub-heading text', weight: 400 },
+  { token: '--step-0', sample: 'Body text — Instrument Sans, 16–17px.', weight: 400 },
+  { token: '--step--1', sample: 'Caption and tag text', weight: 400 },
+];
+
+const published = await getPublishedProjects();
+const allProjects = await getCollection('projects');
+const skills = await getSortedCollection('skills');
+const education = await getSortedCollection('education');
+const certifications = await getSortedCollection('certifications');
+const contentChecks = [
+  {
+    label: 'Projects published',
+    value: `${published.length} (${allProjects.length - published.length} withheld)`,
+  },
+  {
+    label: 'Skill categories',
+    value: `${skills.length} · ${skills.reduce((n, s) => n + s.data.items.length, 0)} entries`,
+  },
+  { label: 'Education entries', value: String(education.length) },
+  { label: 'Certifications', value: String(certifications.length) },
+];
+---
+
+<BaseLayout title="Style guide" noindex>
+  <div class="container sg">
+    <header class="sg-hero">
+      <div class="sg-hero__text">
+        <p class="mono-label kicker">Style guide · M2 · rev. B</p>
+        <h1>
+          Design <span class="accent-serif">system</span>
+        </h1>
+        <p class="lede muted">
+          Technical-editorial language: warm neutrals, a modern sans, mono metadata, thin rules and
+          restrained geometry. Internal reference — not linked from the public site.
+        </p>
+      </div>
+      <div class="sg-hero__art">
+        <Pattern variant="dots" fade />
+        <Motif variant="network" width="15rem" />
+      </div>
+    </header>
+
+    <Rule variant="ticks" />
+
+    <!-- 01 Colour -->
+    <section class="sg-section" aria-labelledby="sg-colour">
+      <SectionHeader id="sg-colour" title="Colour" eyebrow="01 — Palette" layout="split">
+        <p>
+          Contrast measured live against each background. Taupe and line are decorative only; deep
+          taupe is the minimum for UI borders.
+        </p>
+      </SectionHeader>
+      <ul class="swatches" role="list">
+        {swatches.map((s) => (
+          <li class="swatch">
+            <span class="swatch__chip" style={`background:${s.hex}`} />
+            <div class="swatch__meta">
+              <strong>{s.name}</strong>
+              <code>
+                {s.token} {s.hex}
+              </code>
+              <span class="muted">{s.role}</span>
+              <table class="swatch__ratios">
+                <caption class="visually-hidden">Contrast of {s.name}</caption>
+                <tbody>
+                  {s.ratios.map((r) => (
+                    <tr>
+                      <th scope="row">on {r.bg}</th>
+                      <td class="tabular">{r.ratio}</td>
+                      <td>{r.rating}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <Rule variant="label" label="02" meta="Typography" />
+
+    <!-- 02 Typography -->
+    <section class="sg-section" aria-labelledby="sg-type">
+      <SectionHeader id="sg-type" title="Typography" eyebrow="02 — Type" layout="split">
+        <p>
+          Instrument Sans for headings and body · IBM Plex Mono for labels and metadata · Instrument
+          Serif italic only as a few-word accent.
+        </p>
+      </SectionHeader>
+      <dl class="type-scale">
+        {typeScale.map((t) => (
+          <div class="type-row">
+            <dt>
+              <code>{t.token}</code>
+            </dt>
+            <dd
+              style={`font-size: var(${t.token}); font-weight:${t.weight}; line-height:1.1; letter-spacing:${t.weight > 500 ? 'var(--tracking-display)' : '0'}; color:${t.weight > 500 ? 'var(--color-heading)' : 'inherit'}`}
+            >
+              {t.sample}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="grid-12 specimens">
+        <div class="specimens__main stack">
+          <p class="mono-label kicker">AI / Software / Engineering</p>
+          <h2>
+            Readable, structured, <span class="accent-serif">precise</span>
+          </h2>
+          <p class="lede">
+            Lede text introduces a section with a slightly larger size and relaxed leading.
+          </p>
+          <p>
+            Body copy runs at a comfortable measure of about sixty-six characters.{' '}
+            <a href="#sg-type">Inline links are always underlined</a>, never signalled by colour
+            alone. Inline <code>code</code> uses the mono face.
+          </p>
+          <p class="muted">Muted text in stone is used for captions and secondary details.</p>
+        </div>
+        <div class="specimens__side stack">
+          <h3>Heading three</h3>
+          <h4>Heading four</h4>
+          <p class="mono-label">Mono label · metadata</p>
+          <p class="tabular">Tabular figures: 2020 · 2022 · 2023 · 8.18</p>
+          <p>
+            <a class="link-draw" href="#sg-type">
+              Navigation link — underline draws in
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <Rule variant="label" label="03" meta="Layout" />
+
+    <!-- 03 Layout -->
+    <section class="sg-section" aria-labelledby="sg-layout">
+      <SectionHeader id="sg-layout" title="Grid" eyebrow="03 — Layout" layout="split">
+        <p>12-column grid. Asymmetric splits (3/9, 7/5) structure content on wide screens.</p>
+      </SectionHeader>
+      <div class="grid-demo">
+        <div class="grid-demo__cols" aria-hidden="true">
+          {Array.from({ length: 12 }, () => (
+            <span />
+          ))}
+        </div>
+        <div class="grid-12">
+          <div class="grid-demo__cell gd-3">
+            <span class="mono-label">span 3</span>
+          </div>
+          <div class="grid-demo__cell gd-9">
+            <span class="mono-label">span 9</span>
+          </div>
+          <div class="grid-demo__cell gd-7">
+            <span class="mono-label">span 7</span>
+          </div>
+          <div class="grid-demo__cell gd-5">
+            <span class="mono-label">span 5</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <Rule variant="label" label="04" meta="Components" />
+
+    <!-- 04 Components -->
+    <section class="sg-section" aria-labelledby="sg-components">
+      <SectionHeader
+        id="sg-components"
+        title="Components"
+        eyebrow="04 — Components"
+        layout="split"
+      />
+
+      <h3 class="sg-sub">Buttons</h3>
+      <div class="row">
+        <Button href="#sg-components" arrow>
+          Primary
+        </Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="text">Text button</Button>
+        <Button disabled>Disabled</Button>
+      </div>
+
+      <h3 class="sg-sub">Tags</h3>
+      <ul class="row" role="list">
+        <Tag as="li">Python</Tag>
+        <Tag as="li">Spring Boot</Tag>
+        <Tag as="li" variant="outline">
+          PostgreSQL
+        </Tag>
+        <Tag as="li" variant="mono">
+          Backend
+        </Tag>
+        <Tag as="li" variant="mono">
+          ML
+        </Tag>
+        <Tag as="li" variant="status">
+          Status to be confirmed
+        </Tag>
+      </ul>
+
+      <h3 class="sg-sub">Rules</h3>
+      <Rule variant="hairline" />
+      <Rule variant="strong" />
+      <Rule variant="ticks" />
+      <Rule variant="label" label="Label" meta="Meta" />
+
+      <h3 class="sg-sub">Panels</h3>
+      <div class="panels">
+        <Panel label="Surface" meta="bone">
+          <p>Default card surface with a hairline border.</p>
+        </Panel>
+        <Panel tone="alt" label="Alt" meta="sand">
+          <p>
+            Secondary surface. <a href="#sg-components">Coffee links</a> pass at 4.58:1.
+          </p>
+        </Panel>
+        <Panel tone="inverse" label="Inverse" meta="espresso">
+          <p>
+            Inverse surface. <a href="#sg-components">Links switch to sand</a>.
+          </p>
+        </Panel>
+        <Panel marks tone="plain">
+          <p class="mono-label">Registration marks</p>
+          <p>Thin corner marks for feature areas such as the hero.</p>
+        </Panel>
+      </div>
+
+      <h3 class="sg-sub">
+        Case-study card <span class="mono-label">· specimen</span>
+      </h3>
+      <p class="muted sg-note">
+        Visual specimen only, with generic placeholder text. Real project cards are built in M4 from
+        verified content.
+      </p>
+      <div class="grid-12">
+        <Panel
+          as="article"
+          interactive
+          label="Case study · 00"
+          meta="Placeholder"
+          class="card-specimen"
+        >
+          <div class="card-specimen__body">
+            <div class="stack" style="--stack-space: var(--space-s)">
+              <ul class="row" role="list">
+                <Tag as="li" variant="mono">
+                  Category
+                </Tag>
+                <Tag as="li" variant="mono">
+                  Category
+                </Tag>
+              </ul>
+              <h3>Project title</h3>
+              <p class="muted">
+                One or two sentences summarising the problem, the approach and the verified outcome.
+              </p>
+              <dl class="card-specimen__meta">
+                <div>
+                  <dt class="mono-label">Role</dt>
+                  <dd>—</dd>
+                </div>
+                <div>
+                  <dt class="mono-label">Stack</dt>
+                  <dd>—</dd>
+                </div>
+                <div>
+                  <dt class="mono-label">Status</dt>
+                  <dd>—</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="card-specimen__art">
+              <Pattern variant="grid" />
+              <Motif variant="orbit" width="9rem" />
+            </div>
+          </div>
+        </Panel>
+      </div>
+    </section>
+
+    <Rule variant="label" label="05" meta="Graphics" />
+
+    <!-- 05 Patterns & motifs -->
+    <section class="sg-section" aria-labelledby="sg-graphics">
+      <SectionHeader
+        id="sg-graphics"
+        title="Patterns & motifs"
+        eyebrow="05 — Graphics"
+        layout="split"
+      >
+        <p>Decorative, aria-hidden, taupe at low strength. Never placed behind body text.</p>
+      </SectionHeader>
+      <div class="graphics">
+        <figure class="graphic">
+          <div class="graphic__box">
+            <Pattern variant="dots" />
+          </div>
+          <figcaption class="mono-label">Pattern · dots</figcaption>
+        </figure>
+        <figure class="graphic">
+          <div class="graphic__box">
+            <Pattern variant="grid" />
+          </div>
+          <figcaption class="mono-label">Pattern · grid</figcaption>
+        </figure>
+        <figure class="graphic">
+          <div class="graphic__box">
+            <Pattern variant="circuit" />
+          </div>
+          <figcaption class="mono-label">Pattern · circuit</figcaption>
+        </figure>
+        <figure class="graphic">
+          <div class="graphic__box graphic__box--center">
+            <Motif variant="network" width="9rem" />
+          </div>
+          <figcaption class="mono-label">Motif · network</figcaption>
+        </figure>
+        <figure class="graphic">
+          <div class="graphic__box graphic__box--center">
+            <Motif variant="orbit" width="9rem" />
+          </div>
+          <figcaption class="mono-label">Motif · orbit</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <!-- 06 Inverse band -->
+  <section class="section section--inverse sg-band" aria-labelledby="sg-band">
+    <div class="container grid-12">
+      <div class="sg-band__text">
+        <SectionHeader id="sg-band" title="Inverse band" eyebrow="06 — Surfaces">
+          <p>
+            Espresso band for emphasis (e.g. contact). <a href="#sg-band">Links use sand</a>, text
+            uses beige (9.82:1).
+          </p>
+        </SectionHeader>
+        <div class="row">
+          <Button href="#sg-band" arrow>
+            Primary
+          </Button>
+          <Button variant="secondary">Secondary</Button>
+        </div>
+      </div>
+      <div class="sg-band__art">
+        <Pattern variant="circuit" />
+      </div>
+    </div>
+  </section>
+
+  <div class="container sg">
+    <section class="sg-section" aria-labelledby="sg-content">
+      <SectionHeader id="sg-content" title="Content check" eyebrow="07 — Data" layout="split">
+        <p>Confirms the content collections validate and drafts are excluded.</p>
+      </SectionHeader>
+      <dl class="checks">
+        {contentChecks.map((c) => (
+          <div>
+            <dt class="mono-label">{c.label}</dt>
+            <dd class="tabular">{c.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .sg {
+    padding-block: var(--space-xl);
+  }
+  .sg-section {
+    padding-block: var(--space-l);
+  }
+  .sg-sub {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    margin-block: var(--space-xl) var(--space-s);
+  }
+  .sg-note {
+    margin-block-end: var(--space-m);
+  }
+  code {
+    color: var(--color-text-muted);
+  }
+
+  /* Hero */
+  .sg-hero {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .sg-hero__text {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .sg-hero__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 16rem;
+  }
+  @media (min-width: 56rem) {
+    .sg-hero {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+
+  /* Swatches */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .swatch {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+  }
+  .swatch__chip {
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-m);
+  }
+  .swatch__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .swatch__ratios {
+    margin-block-start: var(--space-3xs);
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .swatch__ratios th {
+    padding-inline-end: var(--space-2xs);
+    font-weight: var(--weight-regular);
+    text-align: start;
+    color: var(--color-text-muted);
+  }
+  .swatch__ratios td {
+    padding-inline-end: var(--space-2xs);
+  }
+  .swatch__ratios :is(th, td) {
+    white-space: nowrap;
+  }
+
+  /* Type */
+  .type-scale {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .type-row {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-m);
+    align-items: baseline;
+    padding-block-end: var(--space-s);
+    border-bottom: var(--border-hair);
+  }
+  .type-row dd {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 40rem) {
+    .type-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-3xs);
+    }
+  }
+  .specimens {
+    margin-block-start: var(--space-xl);
+    row-gap: var(--space-xl);
+  }
+  @media (min-width: 64rem) {
+    .specimens__main {
+      grid-column: 1 / 8;
+    }
+    .specimens__side {
+      grid-column: 9 / -1;
+    }
+  }
+
+  /* Grid demo */
+  .grid-demo {
+    position: relative;
+  }
+  .grid-demo__cols {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    pointer-events: none;
+  }
+  .grid-demo__cols span {
+    background: color-mix(in srgb, var(--sand) 55%, transparent);
+  }
+  .grid-demo .grid-12 {
+    position: relative;
+  }
+  .grid-demo__cell {
+    display: flex;
+    align-items: flex-end;
+    min-height: 5rem;
+    padding: var(--space-xs);
+    border: 1px solid var(--color-line-strong);
+    background: color-mix(in srgb, var(--bone) 80%, transparent);
+  }
+  @media (min-width: 48rem) {
+    .gd-3 {
+      grid-column: span 3;
+    }
+    .gd-9 {
+      grid-column: span 9;
+    }
+    .gd-7 {
+      grid-column: span 7;
+    }
+    .gd-5 {
+      grid-column: span 5;
+    }
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+    padding: 0;
+    list-style: none;
+  }
+
+  .panels {
+    display: grid;
+    gap: var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+
+  /* Case-study specimen */
+  @media (min-width: 64rem) {
+    :global(.card-specimen) {
+      grid-column: 1 / 10;
+    }
+  }
+  .card-specimen__body {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .card-specimen__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 11rem;
+    border: var(--border-hair);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+    --pattern-bg: var(--bone);
+    --motif-bg: var(--bone);
+  }
+  .card-specimen__meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    padding-block-start: var(--space-s);
+    border-top: var(--border-hair);
+  }
+  @media (min-width: 48rem) {
+    .card-specimen__body {
+      grid-template-columns: 3fr 2fr;
+    }
+  }
+
+  /* Graphics */
+  .graphics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-m);
+  }
+  .graphic {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .graphic__box {
+    position: relative;
+    height: 10rem;
+    border: var(--border-hair);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+  .graphic__box--center {
+    display: grid;
+    place-items: center;
+  }
+
+  /* Inverse band */
+  .sg-band {
+    margin-block: var(--space-xl);
+  }
+  .sg-band__art {
+    position: relative;
+    min-height: 12rem;
+  }
+  @media (min-width: 64rem) {
+    .sg-band__text {
+      grid-column: 1 / 8;
+    }
+    .sg-band__art {
+      grid-column: 8 / -1;
+    }
+  }
+
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--space-m);
+  }
+  .checks dd {
+    font-size: var(--step-2);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-heading);
+  }
+</style>

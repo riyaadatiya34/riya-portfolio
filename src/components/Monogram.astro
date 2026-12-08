@@ -1,0 +1,45 @@
+---
+/** R·A monogram. Decorative — the surrounding link/text carries the accessible name. */
+interface Props {
+  size?: 'sm' | 'md';
+  class?: string;
+}
+const { size = 'md', class: className } = Astro.props;
+---
+
+<span class:list={['monogram', `monogram--${size}`, className]} aria-hidden="true">
+  R<span class="monogram__dot">·</span>A
+</span>
+
+<style>
+  .monogram {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-heading);
+    border-radius: var(--radius-s);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--color-heading);
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out);
+  }
+  .monogram--md {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+  }
+  .monogram--sm {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.8125rem;
+  }
+  .monogram__dot {
+    margin-inline: 0.04em;
+    color: var(--color-decor);
+  }
+</style>
